@@ -51,4 +51,9 @@ Verdant Atelier helps identify waste collection gaps, monitor recycling performa
 
 ---
 
-Built with 💚 for a sustainable future.<img width="2394" height="1140" alt="Screenshot_29-12-2026_1335_localhost" src="https://github.com/user-attachments/assets/ef2f3e95-a351-45e0-a124-1f32ddb6fbd6" />
+Built with 💚 for a sustainable future.<img width="1951" height="1825" alt="Screenshot_29-12-2026_13513_" src="https://github.com/user-attachments/assets/fada0af8-d678-4e09-b2b1-e4594a218aca" />
+<img width="1985" height="1456" alt="Screenshot_29-12-2026_135146_" src="https://github.com/user-attachments/assets/6cf6dbac-f59d-4247-8827-a4ba9ab5bcb1" />
+<img width="1973" height="1906" alt="Screenshot_29-12-2026_135132_" src="https://github.com/user-attachments/assets/971c55c2-2488-4465-8119-a1698a148f0c" />
+<img width="1994" height="2344" alt="Screenshot_29-12-2026_135118_" src="https://github.com/user-attachments/assets/59151331-b8b1-41af-b8d4-972de1c47a0a" />
+<img width="1965" height="1609" alt="Screenshot_29-12-2026_135040_" src="https://github.com/user-attachments/assets/a72c5e17-3877-4d2f-a23c-ae1783d3a13f" />
+
