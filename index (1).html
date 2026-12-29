@@ -1,0 +1,2354 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="midnight">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#07120e" id="meta-theme-color" />
+  <meta name="description" content="Verdant Atelier — Smart Waste Collection, Recycling & Environmental Analytics System (UE26CS151A Level 3 Hackathon)" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Verdant Atelier" />
+  <title>Verdant Atelier — Eco-Intelligence</title>
+
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js" defer></script>
+
+  <style>
+    :root {
+      --bg: #07120e;
+      --bg-elevated: rgba(12, 29, 23, 0.78);
+      --bg-solid: #0c1d17;
+      --bg-card-hover: rgba(18, 42, 33, 0.9);
+      --text: #f3efe6;
+      --text-muted: #9db6aa;
+      --accent: #34d399;
+      --accent-soft: rgba(52, 211, 153, 0.14);
+      --gold: #d8b572;
+      --gold-soft: rgba(216, 181, 114, 0.14);
+      --coral: #f58a6b;
+      --coral-soft: rgba(245, 138, 107, 0.15);
+      --border: rgba(216, 181, 114, 0.22);
+      --border-strong: rgba(52, 211, 153, 0.4);
+      --shadow: 0 18px 48px rgba(0, 0, 0, 0.45);
+      --font-display: 'Cormorant Garamond', Georgia, serif;
+      --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+      --radius: 20px;
+      --radius-sm: 12px;
+    }
+
+    [data-theme="parchment"] {
+      --bg: #f6f1e7;
+      --bg-elevated: rgba(255, 252, 245, 0.85);
+      --bg-solid: #fffcf5;
+      --bg-card-hover: rgba(255, 255, 255, 0.96);
+      --text: #162921;
+      --text-muted: #536b5f;
+      --accent: #0f7657;
+      --accent-soft: rgba(15, 118, 87, 0.11);
+      --gold: #9a7026;
+      --gold-soft: rgba(154, 112, 38, 0.12);
+      --coral: #c44b32;
+      --coral-soft: rgba(196, 75, 50, 0.12);
+      --border: rgba(154, 112, 38, 0.24);
+      --border-strong: rgba(15, 118, 87, 0.42);
+      --shadow: 0 14px 36px rgba(22, 41, 33, 0.09);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      overscroll-behavior-y: contain;
+      transition: background 0.45s ease, color 0.35s ease;
+    }
+
+    body {
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: calc(env(safe-area-inset-bottom) + 74px);
+      padding-left: env(safe-area-inset-left);
+      padding-right: env(safe-area-inset-right);
+      overflow-x: hidden;
+    }
+
+    /* Generative Botanical Canvas */
+    #botanical-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Subtle Editorial Film Grain */
+    .grain-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      opacity: 0.04;
+      background-image: radial-gradient(var(--gold) 0.7px, transparent 0.7px);
+      background-size: 18px 18px;
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 2;
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 16px 18px 40px;
+    }
+
+    /* Top Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 14px 20px;
+      border-radius: var(--radius);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: var(--shadow);
+      position: sticky;
+      top: max(10px, env(safe-area-inset-top));
+      z-index: 40;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-mark {
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, rgba(52, 211, 153, 0.2), rgba(216, 181, 114, 0.16));
+      border: 1px solid var(--gold);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 1.55rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      line-height: 1.05;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 0.72rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--gold);
+      font-weight: 600;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--bg-solid);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 9px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: transform 0.18s ease, border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+      user-select: none;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      border-color: var(--border-strong);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), #0d966c);
+      color: #05120d;
+      border-color: transparent;
+    }
+
+    [data-theme="parchment"] .btn-primary {
+      color: #ffffff;
+    }
+
+    .btn-gold {
+      background: var(--gold-soft);
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    .btn-danger {
+      background: var(--coral-soft);
+      border-color: rgba(245, 138, 107, 0.45);
+      color: var(--coral);
+    }
+
+    .btn-sm {
+      padding: 6px 11px;
+      font-size: 0.75rem;
+    }
+
+    /* Navigation Tabs */
+    .nav-bar {
+      display: flex;
+      gap: 8px;
+      margin: 18px 0;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+    .nav-bar::-webkit-scrollbar { display: none; }
+
+    .nav-pill {
+      flex: 0 0 auto;
+      padding: 10px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text-muted);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      backdrop-filter: blur(12px);
+      transition: all 0.25s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .nav-pill .tag-letter {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--gold-soft);
+      color: var(--gold);
+    }
+
+    .nav-pill.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--text);
+      box-shadow: 0 0 0 1px var(--accent) inset;
+    }
+
+    .nav-pill.active .tag-letter {
+      background: var(--accent);
+      color: #06130e;
+    }
+
+    /* Cards & Spotlight */
+    .card {
+      position: relative;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      transition: border-color 0.25s ease, transform 0.25s ease;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgba(52, 211, 153, 0.11), transparent 65%);
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      pointer-events: none;
+    }
+
+    .card:hover::before { opacity: 1; }
+    .card:hover { border-color: var(--border-strong); }
+
+    .section-title {
+      font-family: var(--font-display);
+      font-size: 1.7rem;
+      font-weight: 600;
+      margin: 0 0 4px;
+      line-height: 1.15;
+    }
+
+    .section-sub {
+      margin: 0 0 18px;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    /* Grids */
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+    .hero-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 18px; align-items: stretch; }
+    .stack { display: flex; flex-direction: column; gap: 18px; }
+
+    @media (max-width: 960px) {
+      .hero-grid, .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+    }
+
+    /* KPI Strip */
+    .kpi-card {
+      padding: 18px;
+      border-radius: var(--radius-sm);
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid var(--border);
+    }
+
+    [data-theme="parchment"] .kpi-card {
+      background: rgba(22, 41, 33, 0.03);
+    }
+
+    .kpi-label {
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-muted);
+    }
+
+    .kpi-value {
+      font-family: var(--font-display);
+      font-size: 2.15rem;
+      font-weight: 700;
+      margin: 4px 0 2px;
+      color: var(--text);
+      line-height: 1.05;
+    }
+
+    .kpi-meta {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--accent);
+    }
+
+    /* Mandala & Constellation */
+    .mandala-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 295px;
+      text-align: center;
+    }
+
+    #eco-mandala {
+      width: 248px;
+      height: 248px;
+      overflow: visible;
+    }
+
+    .mandala-ring-spin {
+      transform-origin: 120px 120px;
+      animation: slowSpin 38s linear infinite;
+    }
+
+    .mandala-ring-rev {
+      transform-origin: 120px 120px;
+      animation: slowSpinRev 54s linear infinite;
+    }
+
+    @keyframes slowSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    @keyframes slowSpinRev { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
+
+    .constellation-box {
+      position: relative;
+      height: 280px;
+      border-radius: var(--radius-sm);
+      background: radial-gradient(circle at center, rgba(52, 211, 153, 0.08), transparent 72%);
+      border: 1px dashed var(--border);
+      overflow: hidden;
+    }
+
+    #constellation-svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    .area-node {
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+
+    /* Forms */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+    }
+
+    label.field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--bg-solid);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 0.88rem;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    /* Tables */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+      min-width: 600px;
+    }
+
+    th, td {
+      padding: 11px 13px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--gold);
+      background: rgba(216, 181, 114, 0.06);
+    }
+
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: rgba(52, 211, 153, 0.05); }
+
+    .mono { font-family: var(--font-mono); }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+    }
+
+    .badge-ok { background: var(--accent-soft); color: var(--accent); border: 1px solid rgba(52, 211, 153, 0.3); }
+    .badge-warn { background: var(--coral-soft); color: var(--coral); border: 1px solid rgba(245, 138, 107, 0.35); }
+    .badge-gold { background: var(--gold-soft); color: var(--gold); border: 1px solid rgba(216, 181, 114, 0.35); }
+
+    /* Progress Bars */
+    .progress-track {
+      height: 9px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+      margin-top: 6px;
+    }
+
+    [data-theme="parchment"] .progress-track {
+      background: rgba(22, 41, 33, 0.1);
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent), var(--gold));
+      transition: width 0.5s ease;
+    }
+
+    /* Podium */
+    .podium {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      align-items: end;
+      margin-top: 12px;
+    }
+
+    .podium-item {
+      padding: 16px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.03);
+      text-align: center;
+    }
+
+    .podium-item.rank-1 {
+      border-color: var(--gold);
+      background: var(--gold-soft);
+      padding-top: 24px;
+    }
+
+    /* Report Preview Box */
+    .report-pre {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      line-height: 1.55;
+      white-space: pre-wrap;
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 16px;
+      max-height: 360px;
+      overflow: auto;
+      color: var(--text);
+    }
+
+    [data-theme="parchment"] .report-pre {
+      background: rgba(22, 41, 33, 0.05);
+    }
+
+    /* Panels visibility */
+    .panel { display: none; animation: fadeIn 0.35s ease; }
+    .panel.active { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 9, 7, 0.72);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 90;
+      padding: 18px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-box {
+      width: 100%;
+      max-width: 520px;
+      background: var(--bg-solid);
+      border: 1px solid var(--gold);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: var(--shadow);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: calc(env(safe-area-inset-bottom) + 80px);
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--bg-solid);
+      color: var(--text);
+      border: 1px solid var(--accent);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.28s ease;
+      z-index: 100;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Mobile Bottom Dock */
+    .mobile-dock {
+      display: none;
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 50;
+      background: var(--bg-elevated);
+      border-top: 1px solid var(--border);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+      justify-content: space-around;
+    }
+
+    .dock-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-family: var(--font-sans);
+      font-size: 0.68rem;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      padding: 4px 8px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .dock-btn.active {
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    @media (max-width: 720px) {
+      .mobile-dock { display: flex; }
+      .nav-bar { display: none; }
+      .brand h1 { font-size: 1.25rem; }
+      .topbar { padding: 12px 14px; }
+      .podium { grid-template-columns: 1fr; }
+    }
+
+    /* Dropzone */
+    .dropzone {
+      border: 1.5px dashed var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+    .dropzone.dragover {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    .chart-wrap {
+      position: relative;
+      height: 260px;
+      width: 100%;
+    }
+
+    @media print {
+      #botanical-canvas, .grain-overlay, .topbar, .nav-bar, .mobile-dock, .no-print { display: none !important; }
+      body { background: #fff !important; color: #111 !important; padding: 0 !important; }
+      .card { box-shadow: none !important; border: 1px solid #ccc !important; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="botanical-canvas"></canvas>
+  <div class="grain-overlay"></div>
+
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="9.5" stroke="currentColor" stroke-width="1.2" opacity="0.55" />
+            <path d="M12 4.5C15 8 15.8 11.5 12 19.5C8.2 11.5 9 8 12 4.5Z" stroke="#34d399" stroke-width="1.5" fill="rgba(52,211,153,0.18)" />
+            <path d="M5.5 12C9 9.5 15 9.5 18.5 12C15 14.5 9 14.5 5.5 12Z" stroke="#d8b572" stroke-width="1.2" fill="rgba(216,181,114,0.12)" />
+          </svg>
+        </div>
+        <div>
+          <h1>Verdant Atelier</h1>
+          <p>Eco-Intelligence &bull; UE26CS151A</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="btn-install-app" class="btn btn-primary" style="display:none;" type="button">
+          <span>&#11015;</span> Install App
+        </button>
+        <button id="btn-load-sample" class="btn btn-gold" type="button">
+          &#10022; Sample Data
+        </button>
+        <button id="btn-theme-toggle" class="btn" type="button" aria-label="Switch Theme">
+          <span id="theme-icon">&#9788;</span> <span id="theme-label">Parchment</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Desktop Module Navigation -->
+    <nav class="nav-bar" aria-label="Modules">
+      <button class="nav-pill active" data-tab="atelier" type="button"><span class="tag-letter">&#10022;</span> Atelier Overview</button>
+      <button class="nav-pill" data-tab="moduleA" type="button"><span class="tag-letter">A</span> Waste Collection</button>
+      <button class="nav-pill" data-tab="moduleB" type="button"><span class="tag-letter">B</span> Recycling Studio</button>
+      <button class="nav-pill" data-tab="moduleC" type="button"><span class="tag-letter">C</span> Environmental Analytics</button>
+      <button class="nav-pill" data-tab="moduleD" type="button"><span class="tag-letter">D</span> Archives &amp; Reports</button>
+    </nav>
+
+    <!-- ================================================================ -->
+    <!-- OVERVIEW: ATELIER SANCTUARY                                      -->
+    <!-- ================================================================ -->
+    <section id="panel-atelier" class="panel active">
+      <div class="stack">
+        <div class="hero-grid">
+          <div class="card">
+            <span class="eyebrow">PES University &bull; Dept. of CSE (AIML) &bull; Level 3 Hackathon</span>
+            <h2 class="section-title" style="font-size:2.2rem;">Living Municipal Waste &amp; Circular Recovery Observatory</h2>
+            <p class="section-sub">A unified four-module eco-intelligence suite uniting scheduled waste logistics, five-stream material classification, citywide environmental analytics, and persistent CSV/JSON archival reporting.</p>
+
+            <div class="grid-2" style="margin-top:16px;">
+              <div class="kpi-card">
+                <div class="kpi-label">Total Waste Collected</div>
+                <div class="kpi-value" id="ov-collected">0 kg</div>
+                <div class="kpi-meta" id="ov-collected-meta">0 completed schedules</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label">City Recycling Rate</div>
+                <div class="kpi-value" id="ov-rate">0%</div>
+                <div class="kpi-meta" id="ov-rate-meta">0 kg diverted</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label">Pending Pickups</div>
+                <div class="kpi-value" id="ov-pending">0</div>
+                <div class="kpi-meta" id="ov-pending-meta">All zones clear</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label">Eco Performance Rating</div>
+                <div class="kpi-value" id="ov-rating" style="font-size:1.55rem;padding-top:6px;">—</div>
+                <div class="kpi-meta" id="ov-areas-meta">0 unique wards</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card mandala-wrap">
+            <span class="eyebrow">Kinetic SVG Eco-Mandala</span>
+            <svg id="eco-mandala" viewBox="0 0 240 240" aria-label="Live Recycling Mandala">
+              <defs>
+                <radialGradient id="mandalaGlow" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#34d399" stop-opacity="0.34" />
+                  <stop offset="100%" stop-color="#34d399" stop-opacity="0" />
+                </radialGradient>
+              </defs>
+              <circle cx="120" cy="120" r="108" fill="url(#mandalaGlow)" />
+              <g class="mandala-ring-spin">
+                <circle cx="120" cy="120" r="102" fill="none" stroke="var(--gold)" stroke-width="1" stroke-dasharray="3 6" opacity="0.65" />
+                <circle cx="120" cy="120" r="88" fill="none" stroke="var(--accent)" stroke-width="0.9" opacity="0.45" />
+              </g>
+              <g id="mandala-petals" class="mandala-ring-rev"></g>
+              <circle cx="120" cy="120" r="46" fill="var(--bg-solid)" stroke="var(--gold)" stroke-width="1.6" />
+              <circle id="mandala-arc" cx="120" cy="120" r="39" fill="none" stroke="var(--accent)" stroke-width="4" stroke-linecap="round"
+                      stroke-dasharray="245" stroke-dashoffset="245" transform="rotate(-90 120 120)" style="transition: stroke-dashoffset 0.8s ease;" />
+              <text id="mandala-pct" x="120" y="118" text-anchor="middle" fill="var(--text)" font-family="Cormorant Garamond, serif" font-size="27" font-weight="700">0%</text>
+              <text x="120" y="136" text-anchor="middle" fill="var(--gold)" font-family="JetBrains Mono, monospace" font-size="8.5" letter-spacing="1.8">RECYCLED</text>
+            </svg>
+            <p class="section-sub" style="margin:8px 0 0;">Mandala petal bloom &amp; orbital arc respond dynamically to your live diversion rate.</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+            <div>
+              <span class="eyebrow">Interactive Spatial Visualization</span>
+              <h3 class="section-title">Bengaluru Area Eco-Constellation</h3>
+            </div>
+            <div id="constellation-inspector" class="badge badge-gold">Tap any ward node to inspect metrics</div>
+          </div>
+          <div class="constellation-box">
+            <svg id="constellation-svg" viewBox="0 0 800 280" preserveAspectRatio="xMidYMid meet"></svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- MODULE A: WASTE COLLECTION MANAGEMENT                            -->
+    <!-- ================================================================ -->
+    <section id="panel-moduleA" class="panel">
+      <div class="stack">
+        <div class="card">
+          <span class="eyebrow">Module A &bull; Requirement A1</span>
+          <h2 class="section-title">Add Waste Collection Record</h2>
+          <p class="section-sub">Auto-detects <span class="mono">Pending</span> status when quantity is <span class="mono">0 kg</span> or collection date is in the future.</p>
+
+          <form id="form-add-collection" class="stack" style="gap:14px;">
+            <div class="form-grid">
+              <label class="field">Record ID *
+                <input id="a-id" required placeholder="e.g., WC106" />
+              </label>
+              <label class="field">Area Name *
+                <input id="a-area" required placeholder="e.g., HSR Layout" />
+              </label>
+              <label class="field">Waste Type *
+                <select id="a-type">
+                  <option value="Plastic">Plastic</option>
+                  <option value="Paper">Paper</option>
+                  <option value="Metal">Metal</option>
+                  <option value="Glass">Glass</option>
+                  <option value="Organic">Organic</option>
+                  <option value="E-Waste">E-Waste</option>
+                  <option value="Hazardous">Hazardous</option>
+                </select>
+              </label>
+              <label class="field">Quantity (kg) *
+                <input id="a-qty" type="number" min="0" step="0.1" required placeholder="0 if pending" />
+              </label>
+              <label class="field">Collection Date *
+                <input id="a-date" type="date" required />
+              </label>
+              <label class="field">Status (Auto-Suggested)
+                <select id="a-status">
+                  <option value="Collected">Collected</option>
+                  <option value="Pending">Pending</option>
+                </select>
+              </label>
+            </div>
+            <div>
+              <button class="btn btn-primary" type="submit">+ Add Collection Record</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:14px;">
+            <div>
+              <span class="eyebrow">Requirements A2, A3 &amp; A4</span>
+              <h3 class="section-title" style="margin-bottom:0;">Collection Ledger &amp; Live Search</h3>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <input id="a-search" placeholder="Search by Record ID or Area..." style="width:240px;" />
+              <select id="a-filter-status" style="width:140px;">
+                <option value="ALL">All Statuses</option>
+                <option value="Collected">Collected</option>
+                <option value="Pending">Pending</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Record ID</th>
+                  <th>Area Name</th>
+                  <th>Waste Type</th>
+                  <th>Qty (kg)</th>
+                  <th>Date</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-collections"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <span class="eyebrow">Requirement A5</span>
+            <h3 class="section-title">Pending Waste Collection Alerts</h3>
+            <p class="section-sub">Flags records marked Pending, logging 0 kg, or scheduled for a future date.</p>
+            <div id="a-pending-list" class="stack" style="gap:10px;"></div>
+          </div>
+
+          <div class="card">
+            <span class="eyebrow">Requirement A6</span>
+            <h3 class="section-title">Waste-Type-Wise Collection Breakdown</h3>
+            <div class="table-wrap">
+              <table style="min-width:420px;">
+                <thead>
+                  <tr>
+                    <th>Waste Type</th>
+                    <th>Recs</th>
+                    <th>Collected (kg)</th>
+                    <th>Share</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-waste-types"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- MODULE B: RECYCLING MANAGEMENT                                   -->
+    <!-- ================================================================ -->
+    <section id="panel-moduleB" class="panel">
+      <div class="stack">
+        <div class="grid-2">
+          <div class="card">
+            <span class="eyebrow">Module B &bull; Requirements B1 &amp; B2</span>
+            <h2 class="section-title">Record Recyclable Material</h2>
+            <p class="section-sub">Type a category or everyday item (e.g., <span class="mono">cardboard</span>, <span class="mono">glass jar</span>, <span class="mono">food scraps</span>) for instant 5-stream classification.</p>
+
+            <form id="form-add-recycling" class="stack" style="gap:12px;">
+              <div class="form-grid">
+                <label class="field">Record ID *
+                  <input id="b-id" required placeholder="e.g., RC106" />
+                </label>
+                <label class="field">Area Name *
+                  <input id="b-area" required placeholder="e.g., Indiranagar" />
+                </label>
+                <label class="field">Material or Category *
+                  <input id="b-raw-cat" required placeholder="e.g., Plastic, bottle, tin can..." />
+                </label>
+                <label class="field">Total Waste (kg) *
+                  <input id="b-total" type="number" min="0" step="0.1" required placeholder="e.g., 120" />
+                </label>
+                <label class="field">Recycled Qty (kg) *
+                  <input id="b-recycled" type="number" min="0" step="0.1" required placeholder="<= Total" />
+                </label>
+                <label class="field">Date *
+                  <input id="b-date" type="date" required />
+                </label>
+              </div>
+              <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+                <span id="b-live-classify" class="badge badge-gold">Auto-Classifier: Waiting for material...</span>
+                <button class="btn btn-primary" type="submit">+ Record Recycling Entry</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="card">
+            <span class="eyebrow">Requirement B3</span>
+            <h3 class="section-title">Recyclable Waste Quantity</h3>
+            <p class="section-sub">Breakdown of the 4 recyclable streams versus non-recyclable Organic waste.</p>
+            <div class="grid-2" id="b-stream-kpis" style="gap:12px;"></div>
+            <div class="kpi-card" style="margin-top:12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+              <div>
+                <div class="kpi-label">Recyclable Generated vs. Actually Recycled</div>
+                <div class="kpi-meta" id="b-recyclable-summary" style="font-size:0.9rem;margin-top:4px;">0 kg / 0 kg</div>
+              </div>
+              <span class="badge badge-ok" id="b-overall-pct-badge">0% Recycled</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <span class="eyebrow">Requirements B1 &amp; B4</span>
+          <h3 class="section-title">Recycling Transactions Ledger</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Area</th>
+                  <th>Category</th>
+                  <th>Stream</th>
+                  <th>Total (kg)</th>
+                  <th>Recycled (kg)</th>
+                  <th>Rate</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-recycling"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <span class="eyebrow">Requirement B5</span>
+            <h3 class="section-title">Areas Generating Maximum Waste</h3>
+            <div id="b-max-areas" class="stack" style="gap:10px;"></div>
+          </div>
+
+          <div class="card">
+            <span class="eyebrow">Requirement B6</span>
+            <h3 class="section-title">Area-Wise Recycling Percentage</h3>
+            <div id="b-area-rates" class="stack" style="gap:12px;"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- MODULE C: ENVIRONMENTAL ANALYTICS                                -->
+    <!-- ================================================================ -->
+    <section id="panel-moduleC" class="panel">
+      <div class="stack">
+        <div class="grid-4">
+          <div class="card" style="padding:18px;">
+            <span class="eyebrow">C2 &bull; Collected</span>
+            <div class="kpi-value" id="c-total-collected">0 kg</div>
+            <div class="kpi-meta" id="c-pending-note">0 kg pending</div>
+          </div>
+          <div class="card" style="padding:18px;">
+            <span class="eyebrow">C3 &bull; Most Common</span>
+            <div class="kpi-value" id="c-common-cat" style="font-size:1.7rem;">—</div>
+            <div class="kpi-meta" id="c-heaviest-cat">Heaviest: —</div>
+          </div>
+          <div class="card" style="padding:18px;">
+            <span class="eyebrow">C4 &bull; Avg Per Area</span>
+            <div class="kpi-value" id="c-avg-area">0 kg</div>
+            <div class="kpi-meta" id="c-area-count">Across 0 wards</div>
+          </div>
+          <div class="card" style="padding:18px;">
+            <span class="eyebrow">C5 &bull; Recyclable Share</span>
+            <div class="kpi-value" id="c-rec-share">0%</div>
+            <div class="kpi-meta" id="c-nonrec-share">Non-recyclable: 0%</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <span class="eyebrow">Requirement C1</span>
+          <h2 class="section-title">Top 3 Waste-Generating Areas</h2>
+          <div class="podium" id="c-top3-podium"></div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <span class="eyebrow">Visual Analytics &bull; Area Output</span>
+            <h3 class="section-title">Waste Generated by Area (kg)</h3>
+            <div class="chart-wrap"><canvas id="chart-areas"></canvas></div>
+          </div>
+
+          <div class="card">
+            <span class="eyebrow">Requirement C5 &bull; Diversion Mix</span>
+            <h3 class="section-title">Recyclable vs. Non-Recyclable</h3>
+            <div class="chart-wrap"><canvas id="chart-split"></canvas></div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <span class="eyebrow">Requirement C4</span>
+            <h3 class="section-title">Deviation vs. City Average</h3>
+            <div class="table-wrap">
+              <table style="min-width:380px;">
+                <thead>
+                  <tr>
+                    <th>Area</th>
+                    <th>Total (kg)</th>
+                    <th>vs. Average</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-avg-dev"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+              <div>
+                <span class="eyebrow">Requirement C6</span>
+                <h3 class="section-title" style="margin-bottom:4px;">Low Recycling Rate Alerts</h3>
+              </div>
+              <span class="badge badge-warn">Threshold: &lt; <span id="c-thresh-val">40</span>%</span>
+            </div>
+            <label class="field" style="margin:10px 0 14px;">
+              Adjust Alert Threshold (0% – 100%)
+              <input id="c-thresh-slider" type="range" min="0" max="100" value="40" />
+            </label>
+            <div id="c-low-areas" class="stack" style="gap:10px;"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- MODULE D: REPORTS & DATA MANAGEMENT                              -->
+    <!-- ================================================================ -->
+    <section id="panel-moduleD" class="panel">
+      <div class="stack">
+        <div class="grid-2">
+          <div class="card">
+            <span class="eyebrow">Requirements D1 &amp; D2</span>
+            <h2 class="section-title">Export Persistent Data Files</h2>
+            <p class="section-sub">Your changes auto-save locally in your browser. Export standard CSV and JSON files compatible with the Python hackathon script.</p>
+            <div style="display:flex;flex-wrap:wrap;gap:10px;">
+              <button id="btn-export-csv" class="btn btn-primary" type="button">&#11015; Save Collections (.CSV)</button>
+              <button id="btn-export-json" class="btn btn-gold" type="button">&#11015; Store Recycling (.JSON)</button>
+              <button id="btn-clear-all" class="btn btn-danger" type="button">Reset All Data</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <span class="eyebrow">Requirement D3</span>
+            <h2 class="section-title">Load Previous Records (CSV / JSON)</h2>
+            <div id="dropzone" class="dropzone">
+              <p style="margin:0 0 8px;font-weight:600;">Drop <span class="mono">.csv</span> or <span class="mono">.json</span> files here</p>
+              <p style="margin:0 0 12px;font-size:0.8rem;color:var(--text-muted);">Supports files exported by both this web app and <span class="mono">waste_management_system.py</span></p>
+              <input id="file-import" type="file" accept=".csv,.json" multiple style="display:none;" />
+              <button id="btn-pick-file" class="btn" type="button">Browse Files</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+              <div>
+                <span class="eyebrow">Requirement D4</span>
+                <h3 class="section-title" style="margin-bottom:0;">Area-Wise Waste Report</h3>
+              </div>
+              <div style="display:flex;gap:8px;">
+                <button id="btn-dl-area-txt" class="btn btn-sm btn-gold" type="button">&#11015; .TXT</button>
+                <button id="btn-print-report" class="btn btn-sm" type="button">Print</button>
+              </div>
+            </div>
+            <pre id="pre-area-report" class="report-pre"></pre>
+          </div>
+
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+              <div>
+                <span class="eyebrow">Requirement D5</span>
+                <h3 class="section-title" style="margin-bottom:0;">Environmental Performance Report</h3>
+              </div>
+              <button id="btn-dl-perf-txt" class="btn btn-sm btn-primary" type="button">&#11015; .TXT</button>
+            </div>
+            <pre id="pre-perf-report" class="report-pre"></pre>
+          </div>
+        </div>
+
+        <div class="card" style="padding:16px 20px;">
+          <span class="eyebrow">Android Fullscreen PWA Bundle Status</span>
+          <p style="margin:0;font-size:0.84rem;color:var(--text-muted);">
+            Bundled companion files: <span class="mono">index.html</span>, <span class="mono">manifest.json</span>, <span class="mono">sw.js</span>, <span class="mono">icon-192.png</span>, and <span class="mono">icon-512.png</span>. Host this folder over HTTPS (e.g., Netlify Drop or Tiiny.host) and tap <strong>Install App</strong> in Chrome on Android for true fullscreen launch &amp; offline caching.
+          </p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Mobile Bottom Navigation Dock -->
+  <nav class="mobile-dock" aria-label="Mobile Navigation">
+    <button class="dock-btn active" data-tab="atelier" type="button"><span>&#10022;</span><span>Atelier</span></button>
+    <button class="dock-btn" data-tab="moduleA" type="button"><span class="mono">A</span><span>Collect</span></button>
+    <button class="dock-btn" data-tab="moduleB" type="button"><span class="mono">B</span><span>Recycle</span></button>
+    <button class="dock-btn" data-tab="moduleC" type="button"><span class="mono">C</span><span>Analytics</span></button>
+    <button class="dock-btn" data-tab="moduleD" type="button"><span class="mono">D</span><span>Reports</span></button>
+  </nav>
+
+  <!-- Edit Modal -->
+  <div id="edit-modal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+        <h3 id="modal-title" class="section-title" style="margin:0;">Edit Record</h3>
+        <button id="modal-close" class="btn btn-sm" type="button">&#10005;</button>
+      </div>
+      <form id="modal-form" class="stack" style="gap:12px;">
+        <div id="modal-fields" class="form-grid"></div>
+        <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:8px;">
+          <button id="modal-cancel" class="btn" type="button">Cancel</button>
+          <button class="btn btn-primary" type="submit">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    /* ======================================================================
+       VERDANT ATELIER — CORE STATE, CONSTANTS & CLASSIFIER
+       ====================================================================== */
+    const STORAGE_KEY = 'verdant_atelier_data_v1';
+    const THEME_KEY = 'verdant_atelier_theme_v1';
+    const VALID_CATEGORIES = ['Plastic', 'Paper', 'Metal', 'Glass', 'Organic'];
+    const RECYCLABLE_SET = new Set(['Plastic', 'Paper', 'Metal', 'Glass']);
+    const CATEGORY_KEYWORDS = {
+      Plastic: ['plastic', 'bottle', 'polythene', 'wrapper', 'pvc', 'container', 'pet'],
+      Paper: ['paper', 'cardboard', 'newspaper', 'magazine', 'carton', 'book', 'box'],
+      Metal: ['metal', 'can', 'tin', 'aluminum', 'aluminium', 'steel', 'iron', 'copper'],
+      Glass: ['glass', 'jar', 'mirror', 'bulb', 'window'],
+      Organic: ['organic', 'food', 'vegetable', 'fruit', 'leaves', 'garden', 'compost', 'kitchen', 'wet']
+    };
+
+    const SAMPLE_DATA = {
+      collections: [
+        { record_id: 'WC101', area: 'Indiranagar', waste_type: 'Plastic', quantity: 120, date: '2026-12-20', status: 'Collected' },
+        { record_id: 'WC102', area: 'Koramangala', waste_type: 'Organic', quantity: 210, date: '2026-12-21', status: 'Collected' },
+        { record_id: 'WC103', area: 'Jayanagar', waste_type: 'Paper', quantity: 95, date: '2026-12-22', status: 'Collected' },
+        { record_id: 'WC104', area: 'Whitefield', waste_type: 'Plastic', quantity: 180, date: '2026-12-22', status: 'Collected' },
+        { record_id: 'WC105', area: 'Electronic City', waste_type: 'Metal', quantity: 0, date: '2026-12-24', status: 'Pending' }
+      ],
+      recycling: [
+        { record_id: 'RC101', area: 'Indiranagar', category: 'Plastic', total_qty: 120, recycled_qty: 92, date: '2026-12-20' },
+        { record_id: 'RC102', area: 'Koramangala', category: 'Organic', total_qty: 210, recycled_qty: 40, date: '2026-12-21' },
+        { record_id: 'RC103', area: 'Jayanagar', category: 'Paper', total_qty: 95, recycled_qty: 82, date: '2026-12-22' },
+        { record_id: 'RC104', area: 'Whitefield', category: 'Plastic', total_qty: 180, recycled_qty: 54, date: '2026-12-22' },
+        { record_id: 'RC105', area: 'Koramangala', category: 'Glass', total_qty: 65, recycled_qty: 50, date: '2026-12-22' }
+      ]
+    };
+
+    let state = loadState();
+    let areaChart = null;
+    let splitChart = null;
+    let editContext = null;
+
+    function todayISO() {
+      const d = new Date();
+      return d.toISOString().slice(0, 10);
+    }
+
+    function titleCase(str) {
+      return String(str || '').trim().replace(/\w\S*/g, t => t[0].toUpperCase() + t.slice(1).toLowerCase());
+    }
+
+    function classifyCategory(raw) {
+      const cleaned = String(raw || '').trim().toLowerCase();
+      if (!cleaned) return null;
+      if (/^[1-5]$/.test(cleaned)) return VALID_CATEGORIES[Number(cleaned) - 1];
+      for (const cat of VALID_CATEGORIES) {
+        if (cleaned === cat.toLowerCase()) return cat;
+      }
+      for (const [cat, words] of Object.entries(CATEGORY_KEYWORDS)) {
+        if (words.some(w => cleaned.includes(w))) return cat;
+      }
+      return null;
+    }
+
+    function isRecordPending(rec) {
+      return rec.status === 'Pending' || Number(rec.quantity) === 0 || rec.date > todayISO();
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.collections) && Array.isArray(parsed.recycling)) {
+            return parsed;
+          }
+        }
+      } catch (_) {}
+      return JSON.parse(JSON.stringify(SAMPLE_DATA));
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (_) {}
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+    }
+
+    /* ======================================================================
+       SHARED AGGREGATIONS (NO DOUBLE COUNTING)
+       ====================================================================== */
+    function getAreaWasteTotals() {
+      const totals = {};
+      if (state.collections.length > 0) {
+        state.collections.forEach(r => {
+          totals[r.area] = (totals[r.area] || 0) + Number(r.quantity || 0);
+        });
+        state.recycling.forEach(r => {
+          if (!(r.area in totals)) {
+            totals[r.area] = (totals[r.area] || 0) + Number(r.total_qty || 0);
+          }
+        });
+      } else {
+        state.recycling.forEach(r => {
+          totals[r.area] = (totals[r.area] || 0) + Number(r.total_qty || 0);
+        });
+      }
+      return totals;
+    }
+
+    function getAreaRecyclingStats() {
+      const stats = {};
+      state.recycling.forEach(r => {
+        if (!stats[r.area]) stats[r.area] = { total: 0, recycled: 0 };
+        stats[r.area].total += Number(r.total_qty || 0);
+        stats[r.area].recycled += Number(r.recycled_qty || 0);
+      });
+      return stats;
+    }
+
+    /* ======================================================================
+       RENDERERS
+       ====================================================================== */
+    function renderAll() {
+      renderOverview();
+      renderModuleA();
+      renderModuleB();
+      renderModuleC();
+      renderModuleD();
+    }
+
+    function renderOverview() {
+      const completed = state.collections.filter(r => !isRecordPending(r));
+      const pending = state.collections.filter(isRecordPending);
+      const totalCollected = completed.reduce((s, r) => s + Number(r.quantity), 0);
+
+      const totalAudited = state.recycling.reduce((s, r) => s + Number(r.total_qty), 0);
+      const totalRecycled = state.recycling.reduce((s, r) => s + Number(r.recycled_qty), 0);
+      const overallPct = totalAudited > 0 ? (totalRecycled / totalAudited) * 100 : 0;
+      const completionPct = state.collections.length > 0 ? (completed.length / state.collections.length) * 100 : 0;
+
+      let rating = 'NEEDS WORK';
+      if (overallPct >= 70 && completionPct >= 85) rating = 'EXCELLENT';
+      else if (overallPct >= 50 && completionPct >= 70) rating = 'GOOD';
+      else if (overallPct >= 30) rating = 'MODERATE';
+
+      const uniqueAreas = new Set([
+        ...state.collections.map(r => r.area),
+        ...state.recycling.map(r => r.area)
+      ]);
+
+      document.getElementById('ov-collected').textContent = `${totalCollected.toFixed(1)} kg`;
+      document.getElementById('ov-collected-meta').textContent = `${completed.length} of ${state.collections.length} schedules completed`;
+      document.getElementById('ov-rate').textContent = `${overallPct.toFixed(1)}%`;
+      document.getElementById('ov-rate-meta').textContent = `${totalRecycled.toFixed(1)} kg diverted`;
+      document.getElementById('ov-pending').textContent = String(pending.length);
+      document.getElementById('ov-pending-meta').textContent = pending.length ? [...new Set(pending.map(p => p.area))].join(', ') : 'All wards clear';
+      document.getElementById('ov-rating').textContent = rating;
+      document.getElementById('ov-areas-meta').textContent = `${uniqueAreas.size} tracked wards`;
+
+      renderMandala(overallPct);
+      renderConstellation();
+    }
+
+    function renderMandala(pct) {
+      const clamped = Math.max(0, Math.min(100, pct));
+      const arc = document.getElementById('mandala-arc');
+      const circumference = 2 * Math.PI * 39;
+      arc.setAttribute('stroke-dasharray', circumference.toFixed(1));
+      arc.setAttribute('stroke-dashoffset', (circumference * (1 - clamped / 100)).toFixed(1));
+      document.getElementById('mandala-pct').textContent = `${clamped.toFixed(0)}%`;
+
+      const petalsGroup = document.getElementById('mandala-petals');
+      const petalCount = 12;
+      const bloomScale = 0.65 + (clamped / 100) * 0.42;
+      let html = '';
+      for (let i = 0; i < petalCount; i++) {
+        const deg = (360 / petalCount) * i;
+        const active = (i / petalCount) * 100 < clamped;
+        const fill = active ? 'rgba(52, 211, 153, 0.28)' : 'rgba(216, 181, 114, 0.08)';
+        const stroke = active ? '#34d399' : '#d8b572';
+        html += `<g transform="rotate(${deg} 120 120)">
+          <path d="M120 72 C131 ${72 - 22 * bloomScale}, 129 ${34 + (1 - bloomScale) * 24}, 120 ${28 + (1 - bloomScale) * 26} C111 ${34 + (1 - bloomScale) * 24}, 109 ${72 - 22 * bloomScale}, 120 72 Z"
+                fill="${fill}" stroke="${stroke}" stroke-width="1.15" />
+          <circle cx="120" cy="21" r="2.2" fill="${stroke}" opacity="0.85" />
+        </g>`;
+      }
+      petalsGroup.innerHTML = html;
+    }
+
+    function renderConstellation() {
+      const svg = document.getElementById('constellation-svg');
+      const areaTotals = getAreaWasteTotals();
+      const recStats = getAreaRecyclingStats();
+      const areas = Object.keys(areaTotals).sort();
+
+      if (!areas.length) {
+        svg.innerHTML = `<text x="400" y="145" text-anchor="middle" fill="var(--text-muted)" font-size="14">Add records or load sample data to illuminate the city constellation.</text>`;
+        return;
+      }
+
+      const maxWaste = Math.max(...Object.values(areaTotals), 1);
+      const cx = 400, cy = 140;
+      const rx = 270, ry = 92;
+
+      let markup = `
+        <ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="none" stroke="var(--gold)" stroke-width="0.9" stroke-dasharray="4 6" opacity="0.4" />
+        <ellipse cx="${cx}" cy="${cy}" rx="${rx * 0.55}" ry="${ry * 0.55}" fill="none" stroke="var(--accent)" stroke-width="0.8" opacity="0.3" />
+        <circle cx="${cx}" cy="${cy}" r="28" fill="var(--bg-solid)" stroke="var(--gold)" stroke-width="1.4" />
+        <text x="${cx}" y="${cy + 4}" text-anchor="middle" fill="var(--gold)" font-family="JetBrains Mono, monospace" font-size="10" font-weight="600">BLR HUB</text>
+      `;
+
+      const coords = areas.map((area, idx) => {
+        const angle = (2 * Math.PI * idx) / areas.length - Math.PI / 2;
+        const x = cx + Math.cos(angle) * rx;
+        const y = cy + Math.sin(angle) * ry;
+        return { area, x, y, qty: areaTotals[area] };
+      });
+
+      coords.forEach(pt => {
+        markup += `<line x1="${cx}" y1="${cy}" x2="${pt.x.toFixed(1)}" y2="${pt.y.toFixed(1)}" stroke="var(--accent)" stroke-width="1" opacity="0.28" />`;
+      });
+
+      coords.forEach(pt => {
+        const rs = recStats[pt.area];
+        const rate = rs && rs.total > 0 ? (rs.recycled / rs.total) * 100 : 0;
+        const r = 12 + (pt.qty / maxWaste) * 16;
+        const color = rate >= 55 ? '#34d399' : rate >= 35 ? '#d8b572' : '#f58a6b';
+        markup += `
+          <g class="area-node" data-area="${escapeHtml(pt.area)}">
+            <circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="${(r + 6).toFixed(1)}" fill="${color}" opacity="0.16" />
+            <circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="${r.toFixed(1)}" fill="var(--bg-solid)" stroke="${color}" stroke-width="2" />
+            <text x="${pt.x.toFixed(1)}" y="${(pt.y + 4).toFixed(1)}" text-anchor="middle" fill="var(--text)" font-family="JetBrains Mono, monospace" font-size="9.5">${pt.qty.toFixed(0)}k</text>
+            <text x="${pt.x.toFixed(1)}" y="${(pt.y + r + 15).toFixed(1)}" text-anchor="middle" fill="var(--text)" font-size="11.5" font-weight="600">${escapeHtml(pt.area)}</text>
+          </g>
+        `;
+      });
+
+      svg.innerHTML = markup;
+      svg.querySelectorAll('.area-node').forEach(node => {
+        node.addEventListener('click', () => {
+          const area = node.getAttribute('data-area');
+          const qty = areaTotals[area] || 0;
+          const rs = recStats[area];
+          const rate = rs && rs.total > 0 ? (rs.recycled / rs.total) * 100 : 0;
+          document.getElementById('constellation-inspector').textContent =
+            `${area}: ${qty.toFixed(1)} kg total • ${rate.toFixed(1)}% recycled`;
+        });
+      });
+    }
+
+    function renderModuleA() {
+      const q = document.getElementById('a-search').value.trim().toLowerCase();
+      const statusFilter = document.getElementById('a-filter-status').value;
+
+      const filtered = state.collections.filter(r => {
+        const matchQ = !q || r.record_id.toLowerCase().includes(q) || r.area.toLowerCase().includes(q);
+        const effStatus = isRecordPending(r) ? 'Pending' : 'Collected';
+        const matchS = statusFilter === 'ALL' || effStatus === statusFilter;
+        return matchQ && matchS;
+      });
+
+      const tbody = document.getElementById('tbody-collections');
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--text-muted);padding:20px;">No matching collection records.</td></tr>`;
+      } else {
+        tbody.innerHTML = filtered.map(r => {
+          const pend = isRecordPending(r);
+          return `
+            <tr>
+              <td class="mono">${escapeHtml(r.record_id)}</td>
+              <td>${escapeHtml(r.area)}</td>
+              <td>${escapeHtml(r.waste_type)}</td>
+              <td class="mono">${Number(r.quantity).toFixed(2)}</td>
+              <td class="mono">${escapeHtml(r.date)}</td>
+              <td><span class="badge ${pend ? 'badge-warn' : 'badge-ok'}">${pend ? 'Pending' : 'Collected'}</span></td>
+              <td style="white-space:nowrap;">
+                <button class="btn btn-sm" onclick="openEditCollection('${escapeAttr(r.record_id)}')">Edit</button>
+                <button class="btn btn-sm btn-danger" onclick="deleteCollection('${escapeAttr(r.record_id)}')">Del</button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      // Pending Alerts (A5)
+      const pendingRecs = state.collections.filter(isRecordPending);
+      const pendingBox = document.getElementById('a-pending-list');
+      if (!pendingRecs.length) {
+        pendingBox.innerHTML = `<div class="badge badge-ok">All scheduled areas have completed waste collection.</div>`;
+      } else {
+        pendingBox.innerHTML = pendingRecs.map(r => `
+          <div class="kpi-card" style="display:flex;justify-content:space-between;align-items:center;gap:10px;border-color:rgba(245,138,107,0.4);">
+            <div>
+              <strong>${escapeHtml(r.area)}</strong> <span class="mono" style="color:var(--gold);">(${escapeHtml(r.record_id)})</span>
+              <div style="font-size:0.78rem;color:var(--text-muted);">${escapeHtml(r.waste_type)} &bull; Scheduled ${escapeHtml(r.date)} &bull; ${Number(r.quantity).toFixed(1)} kg</div>
+            </div>
+            <button class="btn btn-sm btn-primary" onclick="markCollected('${escapeAttr(r.record_id)}')">Mark Done</button>
+          </div>
+        `).join('');
+      }
+
+      // Waste-Type Summary (A6)
+      const byType = {};
+      let grand = 0;
+      state.collections.forEach(r => {
+        if (!byType[r.waste_type]) byType[r.waste_type] = { count: 0, collected: 0 };
+        byType[r.waste_type].count += 1;
+        if (!isRecordPending(r)) {
+          byType[r.waste_type].collected += Number(r.quantity);
+          grand += Number(r.quantity);
+        }
+      });
+
+      const wtBody = document.getElementById('tbody-waste-types');
+      const types = Object.keys(byType).sort();
+      wtBody.innerHTML = types.length
+        ? types.map(t => {
+            const pct = grand > 0 ? (byType[t].collected / grand) * 100 : 0;
+            return `<tr>
+              <td><strong>${escapeHtml(t)}</strong></td>
+              <td class="mono">${byType[t].count}</td>
+              <td class="mono">${byType[t].collected.toFixed(2)}</td>
+              <td class="mono">${pct.toFixed(1)}%</td>
+            </tr>`;
+          }).join('')
+        : `<tr><td colspan="4" style="text-align:center;color:var(--text-muted);">No records yet.</td></tr>`;
+    }
+
+    function renderModuleB() {
+      // B3 Stream KPIs
+      const catTotals = { Plastic: 0, Paper: 0, Metal: 0, Glass: 0, Organic: 0 };
+      let recGen = 0, recDone = 0, allTotal = 0, allRec = 0;
+      state.recycling.forEach(r => {
+        if (catTotals[r.category] !== undefined) catTotals[r.category] += Number(r.total_qty);
+        allTotal += Number(r.total_qty);
+        allRec += Number(r.recycled_qty);
+        if (RECYCLABLE_SET.has(r.category)) {
+          recGen += Number(r.total_qty);
+          recDone += Number(r.recycled_qty);
+        }
+      });
+
+      document.getElementById('b-stream-kpis').innerHTML = VALID_CATEGORIES.map(cat => `
+        <div class="kpi-card">
+          <div class="kpi-label">${cat} ${RECYCLABLE_SET.has(cat) ? '(Recyclable)' : '(Organic)'}</div>
+          <div class="kpi-value" style="font-size:1.55rem;">${catTotals[cat].toFixed(1)} kg</div>
+        </div>
+      `).join('');
+
+      const overallPct = allTotal > 0 ? (allRec / allTotal) * 100 : 0;
+      document.getElementById('b-recyclable-summary').textContent =
+        `${recGen.toFixed(1)} kg recyclable stream • ${recDone.toFixed(1)} kg processed`;
+      document.getElementById('b-overall-pct-badge').textContent = `${overallPct.toFixed(1)}% Overall Recycled`;
+
+      // B1/B4 Table
+      const tbody = document.getElementById('tbody-recycling');
+      if (!state.recycling.length) {
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;color:var(--text-muted);padding:20px;">No recycling transactions yet.</td></tr>`;
+      } else {
+        tbody.innerHTML = state.recycling.map(r => {
+          const isRec = RECYCLABLE_SET.has(r.category);
+          const rate = r.total_qty > 0 ? (r.recycled_qty / r.total_qty) * 100 : 0;
+          return `
+            <tr>
+              <td class="mono">${escapeHtml(r.record_id)}</td>
+              <td>${escapeHtml(r.area)}</td>
+              <td><strong>${escapeHtml(r.category)}</strong></td>
+              <td><span class="badge ${isRec ? 'badge-ok' : 'badge-gold'}">${isRec ? 'Recyclable' : 'Organic'}</span></td>
+              <td class="mono">${Number(r.total_qty).toFixed(2)}</td>
+              <td class="mono">${Number(r.recycled_qty).toFixed(2)}</td>
+              <td class="mono">${rate.toFixed(1)}%</td>
+              <td style="white-space:nowrap;">
+                <button class="btn btn-sm" onclick="openEditRecycling('${escapeAttr(r.record_id)}')">Edit</button>
+                <button class="btn btn-sm btn-danger" onclick="deleteRecycling('${escapeAttr(r.record_id)}')">Del</button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      // B5 Max Waste Areas
+      const areaTotals = getAreaWasteTotals();
+      const ranked = Object.entries(areaTotals).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+      const maxVal = ranked.length ? ranked[0][1] : 0;
+      document.getElementById('b-max-areas').innerHTML = ranked.length
+        ? ranked.map(([area, qty], idx) => `
+            <div class="kpi-card" style="display:flex;justify-content:space-between;align-items:center;">
+              <div>
+                <span class="mono" style="color:var(--gold);margin-right:8px;">#${idx + 1}</span>
+                <strong>${escapeHtml(area)}</strong>
+                ${qty === maxVal && maxVal > 0 ? '<span class="badge badge-warn" style="margin-left:8px;">MAX</span>' : ''}
+              </div>
+              <span class="mono">${qty.toFixed(2)} kg</span>
+            </div>
+          `).join('')
+        : `<p style="color:var(--text-muted);margin:0;">No waste records available.</p>`;
+
+      // B6 Area Recycling Percentages
+      const recStats = getAreaRecyclingStats();
+      const areaKeys = Object.keys(recStats).sort();
+      document.getElementById('b-area-rates').innerHTML = areaKeys.length
+        ? areaKeys.map(area => {
+            const s = recStats[area];
+            const pct = s.total > 0 ? (s.recycled / s.total) * 100 : 0;
+            return `
+              <div>
+                <div style="display:flex;justify-content:space-between;font-size:0.84rem;">
+                  <strong>${escapeHtml(area)}</strong>
+                  <span class="mono">${s.recycled.toFixed(1)} / ${s.total.toFixed(1)} kg (${pct.toFixed(1)}%)</span>
+                </div>
+                <div class="progress-track"><div class="progress-fill" style="width:${Math.min(100, pct).toFixed(1)}%"></div></div>
+              </div>
+            `;
+          }).join('')
+        : `<p style="color:var(--text-muted);margin:0;">Add recycling records to compute percentages.</p>`;
+    }
+
+    function renderModuleC() {
+      const areaTotals = getAreaWasteTotals();
+      const ranked = Object.entries(areaTotals).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+
+      // C2 Total Waste Collected
+      const colDone = state.collections.filter(r => !isRecordPending(r)).reduce((s, r) => s + Number(r.quantity), 0);
+      const colPend = state.collections.filter(isRecordPending).reduce((s, r) => s + Number(r.quantity), 0);
+      document.getElementById('c-total-collected').textContent = `${colDone.toFixed(1)} kg`;
+      document.getElementById('c-pending-note').textContent = `${colPend.toFixed(1)} kg logged pending`;
+
+      // C3 Most Common Category
+      const source = state.collections.length ? state.collections : state.recycling;
+      const counts = {}, weights = {};
+      source.forEach(r => {
+        const cat = r.waste_type || r.category;
+        const wt = Number(r.quantity !== undefined ? r.quantity : r.total_qty);
+        counts[cat] = (counts[cat] || 0) + 1;
+        weights[cat] = (weights[cat] || 0) + wt;
+      });
+      const maxC = Math.max(0, ...Object.values(counts));
+      const maxW = Math.max(0, ...Object.values(weights));
+      const common = Object.keys(counts).filter(c => counts[c] === maxC).sort();
+      const heaviest = Object.keys(weights).filter(c => weights[c] === maxW).sort();
+      document.getElementById('c-common-cat').textContent = common.length ? common.join(', ') : '—';
+      document.getElementById('c-heaviest-cat').textContent = heaviest.length ? `Heaviest: ${heaviest.join(', ')} (${maxW.toFixed(0)} kg)` : 'Heaviest: —';
+
+      // C4 Average Waste Per Area
+      const totalAcrossAreas = ranked.reduce((s, [, q]) => s + q, 0);
+      const avgArea = ranked.length ? totalAcrossAreas / ranked.length : 0;
+      document.getElementById('c-avg-area').textContent = `${avgArea.toFixed(1)} kg`;
+      document.getElementById('c-area-count').textContent = `Across ${ranked.length} unique wards`;
+
+      document.getElementById('tbody-avg-dev').innerHTML = ranked.length
+        ? ranked.map(([area, qty]) => {
+            const diff = qty - avgArea;
+            const cls = diff >= 0 ? 'badge-warn' : 'badge-ok';
+            return `<tr>
+              <td><strong>${escapeHtml(area)}</strong></td>
+              <td class="mono">${qty.toFixed(2)}</td>
+              <td><span class="badge ${cls}">${diff >= 0 ? '+' : ''}${diff.toFixed(1)} kg</span></td>
+            </tr>`;
+          }).join('')
+        : `<tr><td colspan="3" style="text-align:center;color:var(--text-muted);">No data available.</td></tr>`;
+
+      // C5 Recyclable vs Non-Recyclable
+      let recKg = 0, nonRecKg = 0;
+      const splitSource = state.recycling.length ? state.recycling : state.collections;
+      splitSource.forEach(r => {
+        const cat = r.category || r.waste_type;
+        const wt = Number(r.total_qty !== undefined ? r.total_qty : r.quantity);
+        if (RECYCLABLE_SET.has(cat)) recKg += wt;
+        else nonRecKg += wt;
+      });
+      const splitTotal = recKg + nonRecKg;
+      const recPct = splitTotal > 0 ? (recKg / splitTotal) * 100 : 0;
+      const nonRecPct = splitTotal > 0 ? (nonRecKg / splitTotal) * 100 : 0;
+      document.getElementById('c-rec-share').textContent = `${recPct.toFixed(1)}%`;
+      document.getElementById('c-nonrec-share').textContent = `Non-recyclable: ${nonRecPct.toFixed(1)}%`;
+
+      // C1 Top 3 Podium
+      const top3 = ranked.slice(0, 3);
+      const medals = ['#1 HIGHEST', '#2 SECOND', '#3 THIRD'];
+      document.getElementById('c-top3-podium').innerHTML = top3.length
+        ? top3.map(([area, qty], i) => `
+            <div class="podium-item ${i === 0 ? 'rank-1' : ''}">
+              <div class="eyebrow" style="margin-bottom:4px;">${medals[i]}</div>
+              <div style="font-family:var(--font-display);font-size:1.55rem;font-weight:700;">${escapeHtml(area)}</div>
+              <div class="mono" style="color:var(--accent);margin-top:6px;">${qty.toFixed(1)} kg</div>
+            </div>
+          `).join('')
+        : `<p style="color:var(--text-muted);">No area data yet.</p>`;
+
+      // C6 Low Recycling Areas
+      const thresh = Number(document.getElementById('c-thresh-slider').value);
+      document.getElementById('c-thresh-val').textContent = String(thresh);
+      const recStats = getAreaRecyclingStats();
+      const lows = Object.entries(recStats)
+        .map(([area, s]) => ({ area, total: s.total, recycled: s.recycled, rate: s.total > 0 ? (s.recycled / s.total) * 100 : 0 }))
+        .filter(item => item.rate < thresh)
+        .sort((a, b) => a.rate - b.rate || a.area.localeCompare(b.area));
+
+      document.getElementById('c-low-areas').innerHTML = lows.length
+        ? lows.map(item => `
+            <div class="kpi-card" style="display:flex;justify-content:space-between;align-items:center;border-color:rgba(245,138,107,0.4);">
+              <div>
+                <strong>${escapeHtml(item.area)}</strong>
+                <div style="font-size:0.78rem;color:var(--text-muted);">${item.recycled.toFixed(1)} kg of ${item.total.toFixed(1)} kg recycled</div>
+              </div>
+              <span class="badge badge-warn">${item.rate.toFixed(1)}%</span>
+            </div>
+          `).join('')
+        : `<div class="badge badge-ok">All tracked wards meet or exceed ${thresh}% recycling rate.</div>`;
+
+      renderCharts(ranked, recKg, nonRecKg);
+    }
+
+    function renderCharts(ranked, recKg, nonRecKg) {
+      if (typeof Chart === 'undefined') return;
+      const isDark = document.documentElement.getAttribute('data-theme') !== 'parchment';
+      const tickColor = isDark ? '#9db6aa' : '#536b5f';
+      const gridColor = isDark ? 'rgba(216,181,114,0.12)' : 'rgba(22,41,33,0.1)';
+
+      const ctxArea = document.getElementById('chart-areas');
+      if (areaChart) areaChart.destroy();
+      areaChart = new Chart(ctxArea, {
+        type: 'bar',
+        data: {
+          labels: ranked.map(r => r[0]),
+          datasets: [{
+            label: 'Total Waste (kg)',
+            data: ranked.map(r => r[1]),
+            backgroundColor: ranked.map((_, i) => i === 0 ? 'rgba(216,181,114,0.75)' : 'rgba(52,211,153,0.65)'),
+            borderColor: ranked.map((_, i) => i === 0 ? '#d8b572' : '#34d399'),
+            borderWidth: 1.5,
+            borderRadius: 8
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { ticks: { color: tickColor }, grid: { display: false } },
+            y: { ticks: { color: tickColor }, grid: { color: gridColor } }
+          }
+        }
+      });
+
+      const ctxSplit = document.getElementById('chart-split');
+      if (splitChart) splitChart.destroy();
+      splitChart = new Chart(ctxSplit, {
+        type: 'doughnut',
+        data: {
+          labels: ['Recyclable (Plastic/Paper/Metal/Glass)', 'Non-Recyclable (Organic/Other)'],
+          datasets: [{
+            data: [recKg, nonRecKg],
+            backgroundColor: ['#34d399', '#d8b572'],
+            borderColor: isDark ? '#0c1d17' : '#fffcf5',
+            borderWidth: 3
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '64%',
+          plugins: {
+            legend: { position: 'bottom', labels: { color: tickColor, boxWidth: 12 } }
+          }
+        }
+      });
+    }
+
+    /* ======================================================================
+       MODULE D: REPORT GENERATION & CSV/JSON PERSISTENCE
+       ====================================================================== */
+    function buildAreaReportText() {
+      const areas = {};
+      const ensure = a => {
+        if (!areas[a]) areas[a] = { collected: 0, pending: 0, recTotal: 0, recycled: 0, types: new Set() };
+      };
+      state.collections.forEach(r => {
+        ensure(r.area);
+        areas[r.area].types.add(r.waste_type);
+        if (isRecordPending(r)) areas[r.area].pending += 1;
+        else areas[r.area].collected += Number(r.quantity);
+      });
+      state.recycling.forEach(r => {
+        ensure(r.area);
+        areas[r.area].types.add(r.category);
+        areas[r.area].recTotal += Number(r.total_qty);
+        areas[r.area].recycled += Number(r.recycled_qty);
+      });
+
+      const lines = [
+        '========================================================================',
+        '                       AREA-WISE WASTE REPORT',
+        `Generated On: ${new Date().toLocaleString()}`,
+        '========================================================================',
+        'Area Name          | Collected (kg) | Pending | Recycled (kg) | Rate %',
+        '------------------------------------------------------------------------'
+      ];
+      Object.keys(areas).sort().forEach(a => {
+        const s = areas[a];
+        const base = s.recTotal > 0 ? s.recTotal : s.collected;
+        const rate = base > 0 ? (s.recycled / base) * 100 : 0;
+        lines.push(
+          `${a.padEnd(18)} | ${s.collected.toFixed(2).padStart(14)} | ${String(s.pending).padStart(7)} | ${s.recycled.toFixed(2).padStart(13)} | ${rate.toFixed(1).padStart(5)}%`
+        );
+      });
+      lines.push('========================================================================');
+      return lines.join('\n');
+    }
+
+    function buildPerformanceReportText() {
+      const totalCols = state.collections.length;
+      const doneCols = state.collections.filter(r => !isRecordPending(r));
+      const pendCols = state.collections.filter(isRecordPending);
+      const colKg = doneCols.reduce((s, r) => s + Number(r.quantity), 0);
+      const compPct = totalCols ? (doneCols.length / totalCols) * 100 : 0;
+
+      const auditedKg = state.recycling.reduce((s, r) => s + Number(r.total_qty), 0);
+      const recycledKg = state.recycling.reduce((s, r) => s + Number(r.recycled_qty), 0);
+      const recStreamKg = state.recycling.filter(r => RECYCLABLE_SET.has(r.category)).reduce((s, r) => s + Number(r.total_qty), 0);
+      const orgKg = auditedKg - recStreamKg;
+      const overallPct = auditedKg ? (recycledKg / auditedKg) * 100 : 0;
+
+      const areaStats = getAreaRecyclingStats();
+      const areaList = Object.entries(areaStats).map(([a, s]) => [a, s.total > 0 ? (s.recycled / s.total) * 100 : 0]);
+      areaList.sort((a, b) => b[1] - a[1]);
+      const best = areaList[0];
+      const worst = areaList[areaList.length - 1];
+
+      let rating = 'NEEDS IMPROVEMENT - Low Recycling & Diversion';
+      if (overallPct >= 70 && compPct >= 85) rating = 'EXCELLENT';
+      else if (overallPct >= 50 && compPct >= 70) rating = 'GOOD';
+      else if (overallPct >= 30) rating = 'MODERATE - Needs Targeted Recycling Drives';
+
+      return [
+        '====================================================================',
+        '                ENVIRONMENTAL PERFORMANCE REPORT',
+        `Generated On: ${new Date().toLocaleString()}`,
+        '====================================================================',
+        '1. COLLECTION EFFICIENCY',
+        `   Total Collection Schedules  : ${totalCols}`,
+        `   Completed Collections       : ${doneCols.length}`,
+        `   Pending Collections         : ${pendCols.length}`,
+        `   Collection Completion Rate  : ${compPct.toFixed(2)}%`,
+        `   Total Waste Collected       : ${colKg.toFixed(2)} kg`,
+        '',
+        '2. RECYCLING & WASTE DIVERSION',
+        `   Total Waste Audited         : ${auditedKg.toFixed(2)} kg`,
+        `   Recyclable Stream           : ${recStreamKg.toFixed(2)} kg`,
+        `   Non-Recyclable (Organic)    : ${orgKg.toFixed(2)} kg`,
+        `   Total Actually Recycled     : ${recycledKg.toFixed(2)} kg`,
+        `   Overall Recycling Rate      : ${overallPct.toFixed(2)}%`,
+        '',
+        '3. AREA BENCHMARKS',
+        `   Highest Recycling Area      : ${best ? `${best[0]} (${best[1].toFixed(2)}%)` : 'N/A'}`,
+        `   Lowest Recycling Area       : ${worst ? `${worst[0]} (${worst[1].toFixed(2)}%)` : 'N/A'}`,
+        '',
+        '4. OVERALL PERFORMANCE RATING',
+        `   Status                      : ${rating}`,
+        '===================================================================='
+      ].join('\n');
+    }
+
+    function renderModuleD() {
+      document.getElementById('pre-area-report').textContent = buildAreaReportText();
+      document.getElementById('pre-perf-report').textContent = buildPerformanceReportText();
+    }
+
+    function downloadFile(filename, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    /* ======================================================================
+       CRUD & MODAL HANDLERS
+       ====================================================================== */
+    window.markCollected = function(id) {
+      const rec = state.collections.find(r => r.record_id === id);
+      if (!rec) return;
+      rec.status = 'Collected';
+      if (Number(rec.quantity) === 0) rec.quantity = 50;
+      if (rec.date > todayISO()) rec.date = todayISO();
+      saveState();
+      renderAll();
+      showToast(`${id} marked as Collected.`);
+    };
+
+    window.deleteCollection = function(id) {
+      state.collections = state.collections.filter(r => r.record_id !== id);
+      saveState();
+      renderAll();
+      showToast(`Deleted collection ${id}.`);
+    };
+
+    window.deleteRecycling = function(id) {
+      state.recycling = state.recycling.filter(r => r.record_id !== id);
+      saveState();
+      renderAll();
+      showToast(`Deleted recycling record ${id}.`);
+    };
+
+    window.openEditCollection = function(id) {
+      const rec = state.collections.find(r => r.record_id === id);
+      if (!rec) return;
+      editContext = { type: 'collection', id };
+      document.getElementById('modal-title').textContent = `Edit Collection ${id}`;
+      document.getElementById('modal-fields').innerHTML = `
+        <label class="field">Area Name<input name="area" required value="${escapeAttr(rec.area)}" /></label>
+        <label class="field">Waste Type<input name="waste_type" required value="${escapeAttr(rec.waste_type)}" /></label>
+        <label class="field">Quantity (kg)<input name="quantity" type="number" min="0" step="0.1" required value="${rec.quantity}" /></label>
+        <label class="field">Date<input name="date" type="date" required value="${escapeAttr(rec.date)}" /></label>
+        <label class="field">Status
+          <select name="status">
+            <option value="Collected" ${rec.status === 'Collected' ? 'selected' : ''}>Collected</option>
+            <option value="Pending" ${rec.status === 'Pending' ? 'selected' : ''}>Pending</option>
+          </select>
+        </label>
+      `;
+      document.getElementById('edit-modal').classList.add('open');
+    };
+
+    window.openEditRecycling = function(id) {
+      const rec = state.recycling.find(r => r.record_id === id);
+      if (!rec) return;
+      editContext = { type: 'recycling', id };
+      document.getElementById('modal-title').textContent = `Edit Recycling ${id}`;
+      document.getElementById('modal-fields').innerHTML = `
+        <label class="field">Area Name<input name="area" required value="${escapeAttr(rec.area)}" /></label>
+        <label class="field">Category
+          <select name="category">
+            ${VALID_CATEGORIES.map(c => `<option value="${c}" ${rec.category === c ? 'selected' : ''}>${c}</option>`).join('')}
+          </select>
+        </label>
+        <label class="field">Total Waste (kg)<input name="total_qty" type="number" min="0" step="0.1" required value="${rec.total_qty}" /></label>
+        <label class="field">Recycled Qty (kg)<input name="recycled_qty" type="number" min="0" step="0.1" required value="${rec.recycled_qty}" /></label>
+        <label class="field">Date<input name="date" type="date" required value="${escapeAttr(rec.date)}" /></label>
+      `;
+      document.getElementById('edit-modal').classList.add('open');
+    };
+
+    function closeModal() {
+      document.getElementById('edit-modal').classList.remove('open');
+      editContext = null;
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+    function escapeAttr(s) { return escapeHtml(s); }
+
+    /* ======================================================================
+       EVENT WIRING
+       ====================================================================== */
+    document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('a-date').value = todayISO();
+      document.getElementById('b-date').value = todayISO();
+
+      // Theme Initialization
+      const savedTheme = localStorage.getItem(THEME_KEY) || 'midnight';
+      applyTheme(savedTheme);
+
+      document.getElementById('btn-theme-toggle').addEventListener('click', () => {
+        const cur = document.documentElement.getAttribute('data-theme');
+        applyTheme(cur === 'midnight' ? 'parchment' : 'midnight');
+      });
+
+      // Navigation tabs (Desktop + Mobile dock)
+      document.querySelectorAll('[data-tab]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = btn.getAttribute('data-tab');
+          document.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('active', b.getAttribute('data-tab') === target));
+          document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === `panel-${target}`));
+          if (target === 'moduleC') renderModuleC();
+        });
+      });
+
+      // Spotlight tracking
+      document.addEventListener('pointermove', e => {
+        const card = e.target.closest('.card');
+        if (!card) return;
+        const rect = card.getBoundingClientRect();
+        card.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+        card.style.setProperty('--my', `${e.clientY - rect.top}px`);
+      });
+
+      // Auto-infer Pending on A1 inputs
+      const syncStatusHint = () => {
+        const qty = Number(document.getElementById('a-qty').value);
+        const dt = document.getElementById('a-date').value;
+        document.getElementById('a-status').value = (qty === 0 || (dt && dt > todayISO())) ? 'Pending' : 'Collected';
+      };
+      document.getElementById('a-qty').addEventListener('input', syncStatusHint);
+      document.getElementById('a-date').addEventListener('change', syncStatusHint);
+
+      // Module A Submit
+      document.getElementById('form-add-collection').addEventListener('submit', e => {
+        e.preventDefault();
+        const id = document.getElementById('a-id').value.trim().toUpperCase();
+        if (!id || state.collections.some(r => r.record_id === id)) {
+          showToast(`Record ID '${id}' already exists or is invalid.`);
+          return;
+        }
+        const rec = {
+          record_id: id,
+          area: titleCase(document.getElementById('a-area').value),
+          waste_type: document.getElementById('a-type').value,
+          quantity: Number(document.getElementById('a-qty').value),
+          date: document.getElementById('a-date').value,
+          status: document.getElementById('a-status').value
+        };
+        state.collections.push(rec);
+        saveState();
+        renderAll();
+        e.target.reset();
+        document.getElementById('a-date').value = todayISO();
+        showToast(`Collection ${id} added.`);
+      });
+
+      document.getElementById('a-search').addEventListener('input', renderModuleA);
+      document.getElementById('a-filter-status').addEventListener('change', renderModuleA);
+
+      // Module B Live Classifier
+      document.getElementById('b-raw-cat').addEventListener('input', e => {
+        const cat = classifyCategory(e.target.value);
+        const badge = document.getElementById('b-live-classify');
+        if (cat) {
+          badge.className = `badge ${RECYCLABLE_SET.has(cat) ? 'badge-ok' : 'badge-gold'}`;
+          badge.textContent = `Classified: ${cat} (${RECYCLABLE_SET.has(cat) ? 'Recyclable' : 'Organic'})`;
+        } else {
+          badge.className = 'badge badge-warn';
+          badge.textContent = 'Enter Plastic, Paper, Metal, Glass, Organic or an item keyword';
+        }
+      });
+
+      // Module B Submit
+      document.getElementById('form-add-recycling').addEventListener('submit', e => {
+        e.preventDefault();
+        const id = document.getElementById('b-id').value.trim().toUpperCase();
+        if (!id || state.recycling.some(r => r.record_id === id)) {
+          showToast(`Recycling ID '${id}' already exists or is invalid.`);
+          return;
+        }
+        const cat = classifyCategory(document.getElementById('b-raw-cat').value);
+        if (!cat) {
+          showToast('Could not classify material. Use Plastic, Paper, Metal, Glass, or Organic.');
+          return;
+        }
+        const total = Number(document.getElementById('b-total').value);
+        const recycled = Number(document.getElementById('b-recycled').value);
+        if (recycled > total) {
+          showToast('Recycled quantity cannot exceed total waste.');
+          return;
+        }
+        state.recycling.push({
+          record_id: id,
+          area: titleCase(document.getElementById('b-area').value),
+          category: cat,
+          total_qty: total,
+          recycled_qty: recycled,
+          date: document.getElementById('b-date').value
+        });
+        saveState();
+        renderAll();
+        e.target.reset();
+        document.getElementById('b-date').value = todayISO();
+        document.getElementById('b-live-classify').textContent = 'Auto-Classifier: Waiting for material...';
+        showToast(`Recycling entry ${id} classified as ${cat}.`);
+      });
+
+      // Module C Threshold Slider
+      document.getElementById('c-thresh-slider').addEventListener('input', renderModuleC);
+
+      // Modal Save & Close
+      document.getElementById('modal-close').addEventListener('click', closeModal);
+      document.getElementById('modal-cancel').addEventListener('click', closeModal);
+      document.getElementById('modal-form').addEventListener('submit', e => {
+        e.preventDefault();
+        if (!editContext) return;
+        const fd = new FormData(e.target);
+        if (editContext.type === 'collection') {
+          const rec = state.collections.find(r => r.record_id === editContext.id);
+          if (rec) {
+            rec.area = titleCase(fd.get('area'));
+            rec.waste_type = titleCase(fd.get('waste_type'));
+            rec.quantity = Number(fd.get('quantity'));
+            rec.date = fd.get('date');
+            rec.status = fd.get('status');
+          }
+        } else {
+          const rec = state.recycling.find(r => r.record_id === editContext.id);
+          const tot = Number(fd.get('total_qty'));
+          const rqd = Number(fd.get('recycled_qty'));
+          if (rqd > tot) {
+            showToast('Recycled quantity cannot exceed total waste.');
+            return;
+          }
+          if (rec) {
+            rec.area = titleCase(fd.get('area'));
+            rec.category = fd.get('category');
+            rec.total_qty = tot;
+            rec.recycled_qty = rqd;
+            rec.date = fd.get('date');
+          }
+        }
+        saveState();
+        renderAll();
+        closeModal();
+        showToast('Record updated.');
+      });
+
+      // Sample Data & Reset
+      document.getElementById('btn-load-sample').addEventListener('click', () => {
+        state = JSON.parse(JSON.stringify(SAMPLE_DATA));
+        saveState();
+        renderAll();
+        showToast('Bengaluru sample dataset loaded.');
+      });
+
+      document.getElementById('btn-clear-all').addEventListener('click', () => {
+        state = { collections: [], recycling: [] };
+        saveState();
+        renderAll();
+        showToast('All datasets cleared.');
+      });
+
+      // Module D Exports
+      document.getElementById('btn-export-csv').addEventListener('click', () => {
+        const cols = ['record_id', 'area', 'waste_type', 'quantity', 'date', 'status'];
+        const rows = [cols.join(',')].concat(
+          state.collections.map(r => cols.map(c => `"${String(r[c] ?? '').replace(/"/g, '""')}"`).join(','))
+        );
+        downloadFile('collection_records.csv', rows.join('\n'), 'text/csv;charset=utf-8;');
+        showToast('Exported collection_records.csv');
+      });
+
+      document.getElementById('btn-export-json').addEventListener('click', () => {
+        const payload = {
+          last_updated: new Date().toISOString(),
+          transaction_count: state.recycling.length,
+          transactions: state.recycling
+        };
+        downloadFile('recycling_transactions.json', JSON.stringify(payload, null, 2), 'application/json');
+        showToast('Exported recycling_transactions.json');
+      });
+
+      document.getElementById('btn-dl-area-txt').addEventListener('click', () => {
+        downloadFile('area_wise_waste_report.txt', buildAreaReportText(), 'text/plain;charset=utf-8;');
+        showToast('Downloaded area_wise_waste_report.txt');
+      });
+
+      document.getElementById('btn-dl-perf-txt').addEventListener('click', () => {
+        downloadFile('environmental_performance_report.txt', buildPerformanceReportText(), 'text/plain;charset=utf-8;');
+        showToast('Downloaded environmental_performance_report.txt');
+      });
+
+      document.getElementById('btn-print-report').addEventListener('click', () => window.print());
+
+      // Module D Import (CSV & JSON)
+      const fileInput = document.getElementById('file-import');
+      const dropzone = document.getElementById('dropzone');
+      document.getElementById('btn-pick-file').addEventListener('click', () => fileInput.click());
+      fileInput.addEventListener('change', e => handleImportedFiles(e.target.files));
+      dropzone.addEventListener('dragover', e => { e.preventDefault(); dropzone.classList.add('dragover'); });
+      dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
+      dropzone.addEventListener('drop', e => {
+        e.preventDefault();
+        dropzone.classList.remove('dragover');
+        handleImportedFiles(e.dataTransfer.files);
+      });
+
+      initBotanicalCanvas();
+      initPWA();
+      renderAll();
+    });
+
+    function handleImportedFiles(files) {
+      [...files].forEach(file => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const text = String(reader.result || '');
+          if (file.name.toLowerCase().endsWith('.json')) {
+            try {
+              const parsed = JSON.parse(text);
+              const list = Array.isArray(parsed) ? parsed : (parsed.transactions || Object.values(parsed));
+              const cleaned = list.filter(x => x && x.record_id).map(x => ({
+                record_id: String(x.record_id).toUpperCase(),
+                area: titleCase(x.area),
+                category: classifyCategory(x.category) || 'Organic',
+                total_qty: Number(x.total_qty || 0),
+                recycled_qty: Number(x.recycled_qty || 0),
+                date: String(x.date || todayISO())
+              }));
+              if (cleaned.length) {
+                state.recycling = cleaned;
+                saveState();
+                renderAll();
+                showToast(`Loaded ${cleaned.length} recycling transactions from JSON.`);
+              }
+            } catch (_) {
+              showToast('Invalid JSON format.');
+            }
+          } else if (file.name.toLowerCase().endsWith('.csv')) {
+            const lines = text.split(/\r?\n/).filter(Boolean);
+            if (lines.length < 2) return;
+            const headers = lines[0].split(',').map(h => h.replace(/"/g, '').trim());
+            const loaded = [];
+            for (let i = 1; i < lines.length; i++) {
+              const vals = lines[i].split(',').map(v => v.replace(/^"|"$/g, '').trim());
+              const obj = {};
+              headers.forEach((h, idx) => obj[h] = vals[idx] || '');
+              if (obj.record_id) {
+                loaded.push({
+                  record_id: obj.record_id.toUpperCase(),
+                  area: titleCase(obj.area),
+                  waste_type: titleCase(obj.waste_type || 'Organic'),
+                  quantity: Number(obj.quantity || 0),
+                  date: obj.date || todayISO(),
+                  status: obj.status || 'Collected'
+                });
+              }
+            }
+            if (loaded.length) {
+              state.collections = loaded;
+              saveState();
+              renderAll();
+              showToast(`Loaded ${loaded.length} collection records from CSV.`);
+            }
+          }
+        };
+        reader.readAsText(file);
+      });
+    }
+
+    function applyTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      localStorage.setItem(THEME_KEY, theme);
+      const isParchment = theme === 'parchment';
+      document.getElementById('theme-label').textContent = isParchment ? 'Midnight' : 'Parchment';
+      document.getElementById('theme-icon').textContent = isParchment ? '☾' : '☼';
+      document.getElementById('meta-theme-color').setAttribute('content', isParchment ? '#f6f1e7' : '#07120e');
+      renderModuleC();
+    }
+
+    /* ======================================================================
+       PWA INSTALL PROMPT & SERVICE WORKER REGISTRATION
+       ====================================================================== */
+    function initPWA() {
+      let deferredPrompt = null;
+      const installBtn = document.getElementById('btn-install-app');
+
+      window.addEventListener('beforeinstallprompt', e => {
+        e.preventDefault();
+        deferredPrompt = e;
+        installBtn.style.display = 'inline-flex';
+      });
+
+      installBtn.addEventListener('click', async () => {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        await deferredPrompt.userChoice;
+        deferredPrompt = null;
+        installBtn.style.display = 'none';
+      });
+
+      window.addEventListener('appinstalled', () => {
+        installBtn.style.display = 'none';
+        showToast('Verdant Atelier installed on your device!');
+      });
+
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
+    }
+
+    /* ======================================================================
+       GENERATIVE BOTANICAL SPORES & CONTOUR CANVAS
+       ====================================================================== */
+    function initBotanicalCanvas() {
+      const canvas = document.getElementById('botanical-canvas');
+      const ctx = canvas.getContext('2d');
+      let w = 0, h = 0;
+      const spores = Array.from({ length: 34 }, () => ({
+        x: Math.random(),
+        y: Math.random(),
+        r: 1.2 + Math.random() * 2.6,
+        vx: (Math.random() - 0.5) * 0.00022,
+        vy: -0.00012 - Math.random() * 0.00025,
+        phase: Math.random() * Math.PI * 2,
+        gold: Math.random() > 0.65
+      }));
+
+      function resize() {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+      }
+      resize();
+      window.addEventListener('resize', resize);
+
+      let t = 0;
+      function frame() {
+        t += 0.006;
+        ctx.clearRect(0, 0, w, h);
+        const isParchment = document.documentElement.getAttribute('data-theme') === 'parchment';
+
+        // Subtle drifting botanical contour lines
+        ctx.lineWidth = 1;
+        for (let i = 0; i < 3; i++) {
+          ctx.beginPath();
+          const baseY = h * (0.28 + i * 0.24);
+          for (let x = 0; x <= w; x += 28) {
+            const y = baseY + Math.sin(x * 0.0035 + t + i * 1.4) * 26 + Math.cos(x * 0.0018 - t * 0.7) * 14;
+            if (x === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.strokeStyle = isParchment ? 'rgba(15,118,87,0.06)' : 'rgba(52,211,153,0.07)';
+          ctx.stroke();
+        }
+
+        // Bioluminescent spores
+        spores.forEach(s => {
+          s.x = (s.x + s.vx + 1) % 1;
+          s.y = (s.y + s.vy + 1) % 1;
+          const pulse = 0.45 + 0.55 * Math.sin(t * 2.4 + s.phase);
+          ctx.beginPath();
+          ctx.arc(s.x * w, s.y * h, s.r, 0, Math.PI * 2);
+          if (s.gold) {
+            ctx.fillStyle = isParchment ? `rgba(154,112,38,${0.18 * pulse})` : `rgba(216,181,114,${0.35 * pulse})`;
+          } else {
+            ctx.fillStyle = isParchment ? `rgba(15,118,87,${0.18 * pulse})` : `rgba(52,211,153,${0.4 * pulse})`;
+          }
+          ctx.fill();
+        });
+
+        requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+    }
+  </script>
+</body>
+</html>
